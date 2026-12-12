@@ -16,18 +16,18 @@ local CoreGui = game:GetService("CoreGui")
 -- Status UI โทนพิกเซล: หน้าสถานะ + ปุ่มล่างเปิดหน้า ตั้งค่า / ฟาร์ม
 
 local C = {
-    Bg = Color3.fromRGB(11, 20, 46),
-    Card = Color3.fromRGB(19, 34, 72),
-    Card2 = Color3.fromRGB(31, 52, 102),
-    Line = Color3.fromRGB(62, 100, 170),
-    Text = Color3.fromRGB(240, 246, 255),
-    Dim = Color3.fromRGB(158, 182, 224),
-    Accent = Color3.fromRGB(255, 204, 72),
-    Green = Color3.fromRGB(96, 228, 150),
-    Red = Color3.fromRGB(224, 74, 86),
-    Cyan = Color3.fromRGB(104, 208, 255),
-    Purple = Color3.fromRGB(196, 140, 255),
-    Blue = Color3.fromRGB(64, 130, 224),
+    Bg = Color3.fromRGB(22, 19, 33),
+    Card = Color3.fromRGB(33, 29, 48),
+    Card2 = Color3.fromRGB(48, 42, 68),
+    Line = Color3.fromRGB(88, 74, 122),
+    Text = Color3.fromRGB(238, 234, 248),
+    Dim = Color3.fromRGB(150, 140, 176),
+    Accent = Color3.fromRGB(255, 196, 70),
+    Green = Color3.fromRGB(92, 224, 130),
+    Red = Color3.fromRGB(214, 76, 76),
+    Cyan = Color3.fromRGB(90, 205, 235),
+    Purple = Color3.fromRGB(190, 116, 236),
+    Blue = Color3.fromRGB(76, 110, 190),
 }
 local Pixel = Font.new("rbxasset://fonts/families/PressStart2P.json")
 local GameIcons = {Level = "rbxassetid://15403009775"}
@@ -110,17 +110,12 @@ end
 
 local Gui = New("ScreenGui", {Name = "XelengJoodPiece", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, IgnoreGuiInset = true}, (gethui and gethui()) or CoreGui)
 
-local W_, H_ = 420, 442
-local Root = New("Frame", {Size = UDim2.fromOffset(W_, H_), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 24), BackgroundTransparency = 1, Active = true}, Gui)
+local W_, H_ = 300, 320
+local Root = New("Frame", {Size = UDim2.fromOffset(W_, H_), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 34), BackgroundTransparency = 1, Active = true}, Gui)
 local MainScale = New("UIScale", {Scale = 1}, Root)
 local Main = Box(Root, 0, 0, W_, H_, C.Bg, false)
 Main.Active = true
-Stroke(Main, C.Cyan, 3)
--- มุมกรอบแบบพิกเซล
-for _, at in ipairs({{-5, -5}, {W_ - 7, -5}, {-5, H_ - 7}, {W_ - 7, H_ - 7}}) do
-    Box(Main, at[1], at[2], 12, 12, C.Accent, false)
-    Box(Main, at[1] + 3, at[2] + 3, 6, 6, C.Bg, false)
-end
+Stroke(Main, C.Purple, 2)
 
 -- ข้อความพิกเซล (อังกฤษ/ตัวเลข)
 local function Px(parent, x, y, w, h, size, color, align)
@@ -131,16 +126,16 @@ local function Px(parent, x, y, w, h, size, color, align)
 end
 local Right, Center = Enum.TextXAlignment.Right, Enum.TextXAlignment.Center
 
-local Title = New("Frame", {Size = UDim2.fromOffset(W_, 62), BackgroundTransparency = 1, Active = true}, Main)
-Box(Title, 98, 22, 224, 34, Color3.fromRGB(18, 60, 130), false) -- เงาป้าย
-local Banner = Box(Title, 98, 17, 224, 34, C.Blue, C.Cyan)
-Px(Banner, 0, 0, 224, 34, 15, C.Text, Center).Text = "XELENG HUB"
-local CloseBtn = Button(Title, W_ - 36, 10, 26, 24, "-", 18)
-local Dot = Box(Title, 14, 17, 10, 10, C.Green, false)
-local StateL = Text(Title, 30, 11, 64, 22, 12, C.Dim, Bold)
+local Title = New("Frame", {Size = UDim2.fromOffset(W_, 46), BackgroundTransparency = 1, Active = true}, Main)
+local Banner = Box(Title, 66, 12, 168, 26, C.Red, C.Accent)
+Px(Banner, 0, 0, 168, 26, 11, C.Text, Center).Text = "XELENG HUB"
+local Dot = Box(Title, 12, 20, 9, 9, C.Green, false)
+for i, color in ipairs({C.Red, C.Accent, C.Cyan, C.Green, C.Purple, C.Accent, C.Red}) do
+    Box(Title, 120 + (i - 1) * 10, 41, 5, 5, color, false)
+end
 
 -- เป็ดเกาะหัวหน้าต่าง
-local Duck = New("Frame", {Position = UDim2.fromOffset(W_ / 2 - 36, -54), Size = UDim2.fromOffset(72, 66), BackgroundTransparency = 1, ZIndex = 5}, Main)
+local Duck = New("Frame", {Position = UDim2.fromOffset(W_ / 2 - 30, -45), Size = UDim2.fromOffset(60, 55), BackgroundTransparency = 1, ZIndex = 5}, Main)
 do
     local map = {
         "....YYYY....",
@@ -155,14 +150,15 @@ do
         "...YYYYYY...",
         "..OOO..OOO..",
     }
-    local color = {Y = Color3.fromRGB(255, 214, 51), K = Color3.fromRGB(11, 13, 24), O = Color3.fromRGB(255, 134, 28), W = Color3.fromRGB(232, 172, 24)}
+    local color = {Y = Color3.fromRGB(255, 214, 51), K = Color3.fromRGB(22, 19, 33), O = Color3.fromRGB(255, 134, 28), W = Color3.fromRGB(232, 172, 24)}
     for y, row in ipairs(map) do
         for x = 1, #row do
             local c = color[string.sub(row, x, x)]
-            if c then New("Frame", {Position = UDim2.fromOffset((x - 1) * 6, (y - 1) * 6), Size = UDim2.fromOffset(6, 6), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 5}, Duck) end
+            if c then New("Frame", {Position = UDim2.fromOffset((x - 1) * 5, (y - 1) * 5), Size = UDim2.fromOffset(5, 5), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 5}, Duck) end
         end
     end
 end
+local CloseBtn = Button(Title, W_ - 30, 14, 20, 20, "-", 14)
 
 local Pages, CurrentTab, NavButtons = {}, "Status", {}
 local function ShowTab(name)
@@ -170,10 +166,8 @@ local function ShowTab(name)
     for key, page in pairs(Pages) do page.Visible = key == name end
     for key, b in pairs(NavButtons) do b.BackgroundColor3 = key == name and C.Blue or C.Card2 end
 end
-Pages.Status = New("Frame", {Position = UDim2.fromOffset(10, 62), Size = UDim2.fromOffset(400, 322), BackgroundTransparency = 1}, Main)
-for _, name in ipairs({"Farm", "Setting"}) do
-    Pages[name] = New("Frame", {Position = UDim2.fromOffset(11, 62), Size = UDim2.fromOffset(280, 228), BackgroundTransparency = 1}, Main)
-    New("UIScale", {Scale = 1.42}, Pages[name])
+for _, name in ipairs({"Status", "Farm", "Setting"}) do
+    Pages[name] = New("Frame", {Position = UDim2.fromOffset(10, 53), Size = UDim2.fromOffset(280, 228), BackgroundTransparency = 1}, Main)
 end
 
 -----------------------------------------------------------------------------------------------------
@@ -181,41 +175,44 @@ end
 
 local S = Pages.Status
 
-local SubL = Text(S, 0, 0, 400, 18, 14, C.Dim, Bold)
-SubL.TextXAlignment = Center
+Text(S, 0, 0, 170, 16, 12, C.Text, Bold).Text = LocalPlayer.Name
+local LevelL = Px(S, 170, 0, 110, 16, 9, C.Green, Right)
+local BarBg = Box(S, 0, 19, 280, 12, C.Card)
+local Bar = Box(BarBg, 0, 0, 0, 12, Color3.fromRGB(46, 130, 78), false)
+local ExpL = Px(BarBg, 0, 0, 280, 12, 7, C.Text, Center)
+ExpL.ZIndex = 2
+ExpL.TextStrokeTransparency = 0.3
 
-local function Stat(i, label, color)
-    local cell = Box(S, (i - 1) * 101.5, 24, 95, 56)
-    Box(cell, 0, 0, 95, 3, color, false)
-    Px(cell, 8, 10, 86, 13, 11, C.Dim).Text = label
-    return Text(cell, 8, 27, 82, 24, 19, color, Bold)
+-- อาวุธ + ของที่มี
+local Badge = Box(S, 0, 37, 44, 52, C.Card, C.Accent)
+local BadgeIcon = New("Frame", {Position = UDim2.fromOffset(7, 3), Size = UDim2.fromOffset(30, 30), BackgroundTransparency = 1}, Badge)
+local BadgeL = Px(Badge, 0, 37, 44, 10, 7, C.Accent, Center)
+
+local ChipItems = {
+    {"Race Reroll", "RACE", C.Green}, {"Trait Reroll", "TRAIT", C.Cyan}, {"Clan Reroll", "CLAN", C.Accent},
+    {"Card Booster", "CARD", C.Purple}, {"Dragon Fruit", "FRUIT", C.Red},
+}
+local Chips = {}
+for i, d in ipairs(ChipItems) do
+    local cell = Box(S, 48 + (i - 1) * 46.8, 37, 44, 52)
+    local icon = New("Frame", {Position = UDim2.fromOffset(12, 3), Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1}, cell)
+    SetIcon(icon, d[1])
+    Chips[i] = Px(cell, 0, 26, 44, 10, 8, C.Text, Center)
+    Px(cell, 0, 39, 44, 10, 7, d[3], Center).Text = d[2]
 end
-local LevelL = Stat(1, "LEVEL", C.Text)
-local FruitL = Stat(2, "FRUIT", C.Purple)
-local CandyL = Stat(3, "CANDY", C.Accent)
-local PumpL = Stat(4, "PUMPKIN", C.Red)
 
-local RateL = Text(S, 0, 86, 400, 18, 14, C.Text, Bold)
-RateL.TextXAlignment = Center
-
--- ความคืบหน้า Reroll 4 อย่าง (ตัวละเป้าใน Target)
-Px(S, 0, 111, 200, 14, 11, C.Accent).Text = "REROLL SET"
-local SetL = Px(S, 200, 111, 200, 14, 11, C.Text, Right)
-local Blocks = {}
-local BarBg = Box(S, 0, 129, 400, 16, C.Card)
-for i = 1, 33 do Blocks[i] = Box(BarBg, 3 + (i - 1) * 12, 3, 10, 10, C.Card2, false) end
-
-local NowBox = Box(S, 0, 154, 400, 86, Color3.fromRGB(16, 64, 96), C.Cyan)
-local NowIcon = New("Frame", {Position = UDim2.fromOffset(12, 22), Size = UDim2.fromOffset(42, 42), BackgroundTransparency = 1}, NowBox)
-local KindL = Px(NowBox, 66, 10, 260, 13, 11, C.Cyan)
-local SinceL = Px(NowBox, 290, 10, 100, 13, 11, C.Dim, Right)
-local NowL = Text(NowBox, 66, 27, 324, 52, 17, C.Text, Bold)
-NowL.TextWrapped, NowL.TextTruncate = true, Enum.TextTruncate.AtEnd
-
+local NowBox = Box(S, 0, 95, 280, 94, C.Card, C.Purple)
+Px(NowBox, 8, 6, 130, 10, 8, C.Cyan).Text = "NOW DOING"
+local ModeChip = Px(NowBox, 92, 6, 110, 10, 7, C.Accent)
+local SinceL = Px(NowBox, 142, 6, 130, 10, 7, C.Dim, Right)
+local NowL = Text(NowBox, 8, 18, 264, 28, 11, C.Green, Bold)
+NowL.TextWrapped, NowL.TextTruncate = true, Enum.TextTruncate.None
+NowL.TextYAlignment = Enum.TextYAlignment.Center
+Box(NowBox, 8, 48, 264, 1, C.Line, false)
 local LogRows = {}
-for i = 1, 2 do
-    local y = 245 + (i - 1) * 19
-    LogRows[i] = {Time = Text(S, 2, y, 42, 19, 13, C.Dim), Text = Text(S, 48, y, 350, 19, 14, C.Dim)}
+for i = 1, 3 do
+    local y = 52 + (i - 1) * 13
+    LogRows[i] = {Time = Text(NowBox, 8, y, 30, 13, 9, C.Dim), Text = Text(NowBox, 42, y, 230, 13, 10, C.Dim)}
 end
 local function RefreshLog()
     for i, row in ipairs(LogRows) do
@@ -228,24 +225,21 @@ end
 Connect(LogChanged.Event, RefreshLog)
 RefreshLog()
 
-local ChipItems = {{"Race Reroll", "Race"}, {"Trait Reroll", "Trait"}, {"Clan Reroll", "Clan"}, {"Card Booster", "Card"}}
-local Chips = {}
-for i, d in ipairs(ChipItems) do
-    local cell = Box(S, (i - 1) * 101.5, 288, 95, 30)
-    local icon = New("Frame", {Position = UDim2.fromOffset(5, 5), Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1}, cell)
-    SetIcon(icon, d[1])
-    Chips[i] = Text(cell, 27, 0, 66, 30, 13, C.Text, Bold)
-end
+local Stats = Box(S, 0, 195, 280, 32)
+local TimeL = Px(Stats, 8, 5, 150, 10, 8, C.Text)
+local CandyL = Px(Stats, 120, 5, 152, 10, 8, C.Accent, Right)
+local KillL = Px(Stats, 8, 19, 150, 8, 7, C.Dim)
+local RateL = Px(Stats, 120, 19, 152, 8, 7, C.Dim, Right)
 
 -----------------------------------------------------------------------------------------------------
 -- แท็บฟาร์ม
 
 local F = Pages.Farm
-local ModeBtns = {Loop = Button(F, 0, 0, 138, 26, "วนลูป"), Order = Button(F, 142, 0, 138, 26, "ทำจนครบทีละอัน")}
+local ModeBtns = {Loop = Button(F, 0, 0, 138, 26, "LOOP"), Order = Button(F, 142, 0, 138, 26, "ONE BY ONE")}
 ModeBtns.Loop.Name, ModeBtns.Order.Name = "ModeLoop", "ModeOrder"
 
-local Labels = {Dragon = "ผลมังกร", Alucard = "อลูคาร์ด", Vampire = "เผ่าแวมไพร์", Reroll = "Reroll 4 อย่าง", Ticket = "ตั๋วฟักทอง",
-    Gilgamesh = "กิลกาเมช", Von = "Von Joestar", Godzilla = "Godzilla", Gyutaro = "Brother Head", Level = "เลเวล"}
+local Labels = {Dragon = "Dragon Fruit", Alucard = "Alucard", Vampire = "Vampire Race", Reroll = "4 Rerolls", Ticket = "HW Ticket",
+    Gilgamesh = "Gilgamesh", Von = "Von Joestar", Godzilla = "Godzilla", Gyutaro = "Brother Head", Level = "Level"}
 local GoalBtns = {}
 for i, name in ipairs(GoalNames) do
     local b = Button(F, ((i - 1) % 2) * 142, 32 + math.floor((i - 1) / 2) * 30, 138, 26, "")
@@ -257,10 +251,10 @@ for i, name in ipairs(GoalNames) do
     GoalBtns[name] = {Button = b, Label = label, Count = count}
 end
 
-Text(F, 2, 184, 190, 24, 11, C.Dim).Text = "นาทีต่องาน (ตอนวนลูป)"
+Text(F, 2, 184, 190, 24, 11, C.Dim).Text = "Minutes per task (loop)"
 local MinBox = Input(F, 202, 184, 78, 24)
 MinBox.Name = "Minutes"
-Text(F, 2, 212, 278, 14, 9, C.Dim).Text = "* ยังหาที่ฟาร์มไม่ได้ จะซื้อ/เก็บเองเมื่อมีทาง"
+Text(F, 2, 212, 278, 14, 9, C.Dim).Text = "* no source found yet"
 
 local function PaintFarm()
     for key, b in pairs(ModeBtns) do
@@ -312,7 +306,7 @@ PaintFarm()
 -- แท็บตั้งค่า
 
 local T = Pages.Setting
-for i, d in ipairs({{"Remove Camera Shake", "ปิดกล้องสั่น"}, {"Remove VFX", "ปิดเอฟเฟกต์"}, {"Remove SFX", "ปิดเสียง"}, {"Boost FPS", "Boost FPS"}}) do
+for i, d in ipairs({{"Remove Camera Shake", "No camera shake"}, {"Remove VFX", "No VFX"}, {"Remove SFX", "No SFX"}, {"Boost FPS", "Boost FPS"}}) do
     local key = d[1]
     local row = Box(T, 0, (i - 1) * 32, 280, 28)
     Text(row, 10, 0, 180, 28, 12, C.Text, Bold).Text = d[2]
@@ -333,7 +327,7 @@ for i, d in ipairs({{"Remove Camera Shake", "ปิดกล้องสั่�
 end
 local capRow = Box(T, 0, 128, 280, 28)
 Text(capRow, 10, 0, 180, 28, 12, C.Text, Bold).Text = "FPS cap"
-local CapBox = Input(capRow, 202, 4, 70, 20, "ไม่จำกัด")
+local CapBox = Input(capRow, 202, 4, 70, 20, "unlimited")
 CapBox.Name = "FpsCap"
 local function ShowCap() CapBox.Text = Config["FPS Cap"] > 0 and tostring(Config["FPS Cap"]) or "" end
 ShowCap()
@@ -344,31 +338,30 @@ Connect(CapBox.FocusLost, function()
     ShowCap()
     Perf.Apply()
 end)
-Text(T, 2, 164, 278, 14, 10, C.Dim).Text = "ปุ่มซ่อน/แสดง UI: "..tostring(Config["Toggle Key"]).." หรือกดโลโก้"
-local UnloadBtn = Button(T, 0, 196, 280, 28, "ปิดสคริปต์ (UNLOAD)")
+Text(T, 2, 164, 278, 14, 10, C.Dim).Text = "Hide/show: "..tostring(Config["Toggle Key"]).."  or logo"
+local UnloadBtn = Button(T, 0, 196, 280, 28, "UNLOAD SCRIPT")
 UnloadBtn.BackgroundColor3, UnloadBtn.TextColor3 = Color3.fromRGB(55, 28, 32), C.Red
 
 -----------------------------------------------------------------------------------------------------
 -- แถบล่าง: ตั้งค่า / ฟาร์ม / หยุด
 
-local NavY = H_ - 48
-for i, d in ipairs({{"Setting", "ตั้งค่า"}, {"Farm", "เป้าฟาร์ม"}}) do
-    local b = Button(Main, 10 + (i - 1) * 123, NavY, 117, 38, d[2], 17)
+local NavY = H_ - 34
+for i, d in ipairs({{"Setting", "SETTINGS"}, {"Farm", "FARM"}}) do
+    local b = Button(Main, 10 + (i - 1) * 90, NavY, 86, 26, d[2], 12)
     b.Name = "Tab"..d[1]
     NavButtons[d[1]] = b
     Connect(b.MouseButton1Click, function() ShowTab(CurrentTab == d[1] and "Status" or d[1]) end)
 end
-local ToggleBtn = Button(Main, 256, NavY, 154, 38, "", 17)
+local ToggleBtn = Button(Main, 190, NavY, 100, 26, "", 12)
 ToggleBtn.Name = "Auto"
 ShowTab("Status")
 
 local function RefreshToggle()
     local on = Config["Auto Progress"]
-    ToggleBtn.Text = on and "หยุดฟาร์ม" or "เริ่มฟาร์ม"
+    ToggleBtn.Text = on and "STOP" or "START"
     ToggleBtn.BackgroundColor3 = on and C.Red or C.Green
     ToggleBtn.TextColor3 = on and C.Text or C.Bg
     Dot.BackgroundColor3 = on and C.Green or C.Red
-    StateL.Text = on and "online" or "paused"
 end
 RefreshToggle()
 
@@ -418,7 +411,7 @@ Connect(LogoBtn.MouseButton1Click, function() SetVisible(not Root.Visible) end)
 local function FitScale()
     local cam = workspace.CurrentCamera
     local h = cam and cam.ViewportSize.Y or 700
-    MainScale.Scale = math.clamp((h - 150) / H_, 0.6, 1.25)
+    MainScale.Scale = math.clamp((h - 170) / H_, 0.7, 1.6)
 end
 FitScale()
 if workspace.CurrentCamera then Connect(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), FitScale) end
@@ -455,6 +448,13 @@ task.spawn(function()
     while Session.Alive do
         tick += 1
         local ok, err = pcall(function()
+            local lvl = Data.Level.Value
+            LevelL.Text = "LV "..Short(lvl)
+            local maxXp = math.max(Data.MaxXP.Value, 1)
+            Bar.Size = UDim2.new(math.clamp(Data.Exp.Value / maxXp, 0, 1), 0, 1, 0)
+            ExpL.Text = Short(Data.Exp.Value).." / "..Short(maxXp).." XP"
+            ModeChip.Text = Config["Auto Progress"] and (Loop.Name and string.upper(Loop.Name) or "RUNNING") or "PAUSED"
+
             local candy = Data.CandyCorn.Value
             gained += math.max(candy - lastCandy, 0)
             lastCandy = candy
@@ -469,33 +469,26 @@ task.spawn(function()
             end
 
             local counts = InventoryCounts()
-            local t = math.floor(os.clock() - State.Start)
-            SubL.Text = string.format("Jood Piece  ·  %s  ·  %02d:%02d:%02d", LocalPlayer.Name, t // 3600, (t % 3600) // 60, t % 60)
-            LevelL.Text = Short(Data.Level.Value)
-            FruitL.Text = Short(counts["Dragon Fruit"] or 0)
-            CandyL.Text = Short(candy)
-            PumpL.Text = Short(Data.Pumpkin.Value)
-            RateL.Text = Short(gained / math.max(t, 1) * 3600).." candy/ชม.  ·  "..State.Kills.." kills  ·  ตาย "..State.Deaths
-
-            local have, goal = 0, 0
+            local function Ratio(item)
+                local goal = tonumber(Config["Target"][item]) or 0
+                return goal > 0 and math.min((counts[item] or 0) / goal, 1) or 1
+            end
             for i, d in ipairs(ChipItems) do
-                local n, g = counts[d[1]] or 0, tonumber(Config["Target"][d[1]]) or 0
-                have += math.min(n, g)
-                goal += g
-                Chips[i].Text = d[2].." "..Short(n)
-                Chips[i].TextColor3 = n >= g and C.Green or C.Text
-            end
-            local ratio = goal > 0 and have / goal or 1
-            SetL.Text = Short(have).." / "..Short(goal)
-            for i, block in ipairs(Blocks) do
-                block.BackgroundColor3 = i <= math.floor(ratio * #Blocks) and C.Accent or C.Card2
+                Chips[i].Text = Short(counts[d[1]] or 0)
+                Chips[i].TextColor3 = Ratio(d[1]) >= 1 and C.Green or C.Text
             end
 
-            -- งานที่ไม่มีรูปไอเทม (เช่นฟาร์มเกาะ) โชว์อาวุธที่ใช้อยู่แทน
-            SetIcon(NowIcon, State.Icon and Items:FindFirstChild(State.Icon) and State.Icon or UsableWeapon().Name)
-            KindL.Text = "NOW"..(Loop.Name and ("  "..string.upper(Loop.Name)) or "")
-            SinceL.Text = math.floor(os.clock() - since).."s"
+            local w = UsableWeapon()
+            SetIcon(BadgeIcon, w.Name)
+            BadgeL.Text = string.upper(string.sub(w.Name, 1, 6))
+
             NowL.Text = State.Action
+            SinceL.Text = "for "..math.floor(os.clock() - since).."s"
+            local t = math.floor(os.clock() - State.Start)
+            TimeL.Text = string.format("TIME %02d:%02d:%02d", t // 3600, (t % 3600) // 60, t % 60)
+            CandyL.Text = "+"..Short(gained).." CANDY"
+            KillL.Text = "KILL "..State.Kills.."  DIE "..State.Deaths
+            RateL.Text = Short(gained / math.max(t, 1) * 3600).." candy/hr"
         end)
         if not ok then warn("JoodPiece UI: "..tostring(err)) task.wait(5) end
         task.wait(0.5)
