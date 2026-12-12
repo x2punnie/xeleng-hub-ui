@@ -173,12 +173,12 @@ do
     local flower = {".M.", "MYM", ".M."}
     local run, leaves = 0, 0
     for _, side in ipairs(sides) do
-        for t = 0, side.len - 1, 3 do
+        for t = 0, side.len - 1, 4 do
             local wave = math.sin((run + t) / 13)
             local x, y = side.at(t, math.floor(wave * 2.5 + 0.5) * 2)
-            Fill(Vine, x - 2, y - 2, 4, 4, Palette.G, 2)
+            Fill(Vine, x - 2, y - 2, 5, 5, Palette.G, 2)
             local x2, y2 = side.at(t, math.floor(-wave * 2.5 + 0.5) * 2)
-            Fill(Vine, x2 - 1, y2 - 1, 3, 3, Color3.fromRGB(42, 116, 62), 1)
+            Fill(Vine, x2 - 1, y2 - 1, 4, 4, Color3.fromRGB(42, 116, 62), 1)
         end
         for t = 18, side.len - 12, 38 do
             leaves += 1
@@ -196,13 +196,11 @@ do
     local leaf = {".LL..", "LLLG.", ".LGGG", "..GG."}
     local dark = Color3.fromRGB(34, 104, 54)
     -- จุดออกบนกรอบ, ทิศเริ่ม (องศา), ทิศม้วน, เริ่มช้ากว่าตัวแรกกี่วินาที
-    local roots = {
-        {-7, 58, 14, 1, 0}, {W_ + 7, 118, 172, -1, 2.3}, {-7, 262, -18, -1, 4.6},
-        {W_ + 7, 290, 196, 1, 6.9}, {236, -7, 104, 1, 3.4},
-    }
+    -- แค่ 2 เส้นจากมุมล่างกับขวา จะได้ไม่รกและไม่กินเฟรม
+    local roots = {{-7, 270, -22, -1, 0}, {W_ + 7, 128, 168, -1, 0.5}}
     for _, root in ipairs(roots) do
         local x, y, base, dir = root[1], root[2], math.rad(root[3]), root[4]
-        local steps, segs = 46, {}
+        local steps, segs = 34, {}
         for i = 1, steps do
             local k = i / steps
             local angle = base + dir * (k * k * math.pi * 2.6 + math.sin(i / 4) * 0.25)
@@ -231,11 +229,11 @@ do
         table.insert(Creepers, {segs = segs, delay = root[5], shown = 0})
     end
 end
--- รอบละ 9 วินาที: เลื้อยออก 2.6 / ค้าง 0.8 / หดกลับ 2 / พัก
+-- รอบละ 16 วินาที: เลื้อยออก 2.6 / ค้าง 0.8 / หดกลับ 2 / พักยาว
 local function Creep(time)
     for _, vine in ipairs(Creepers) do
         local t = time - vine.delay
-        t = t < 0 and 9 or t % 9
+        t = t < 0 and 16 or t % 16
         local k = 0
         if t < 2.6 then k = t / 2.6 elseif t < 3.4 then k = 1 elseif t < 5.4 then k = 1 - (t - 3.4) / 2 end
         local n = math.floor(k * #vine.segs + 0.5)
@@ -383,7 +381,7 @@ RefreshLog()
 local Stats = Box(S, 0, 195, 280, 32)
 local TimeL = Px(Stats, 8, 5, 150, 10, 9, C.Text)
 local CandyL = Px(Stats, 120, 5, 152, 10, 9, C.Accent, Right)
-local KillL = Px(Stats, 8, 18, 150, 10, 8, C.Dim)
+local KillL = Px(Stats, 8, 18, 160, 10, 9, C.Cyan)
 local RateL = Px(Stats, 120, 18, 152, 10, 8, C.Dim, Right)
 
 -----------------------------------------------------------------------------------------------------
@@ -461,11 +459,11 @@ PaintFarm()
 -- แท็บตั้งค่า
 
 local T = Pages.Setting
-for i, d in ipairs({{"Remove Camera Shake", "No camera shake"}, {"Remove VFX", "No VFX"}, {"Remove SFX", "No SFX"}, {"Boost FPS", "Boost FPS"}}) do
+for i, d in ipairs({{"Remove Camera Shake", "No camera shake"}, {"Remove VFX", "No VFX"}, {"Remove SFX", "No SFX"}, {"Boost FPS", "Boost FPS"}, {"White Screen", "White screen"}}) do
     local key = d[1]
-    local row = Box(T, 0, (i - 1) * 32, 280, 28)
-    Text(row, 10, 0, 200, 28, 10, C.Text).Text = d[2]
-    local b = Button(row, 224, 4, 48, 20, "", 9)
+    local row = Box(T, 0, (i - 1) * 30, 280, 26)
+    Text(row, 10, 0, 200, 26, 10, C.Text).Text = d[2]
+    local b = Button(row, 224, 3, 48, 20, "", 9)
     b.Name = key
     local function Paint()
         b.Text = Config[key] and "ON" or "OFF"
@@ -480,9 +478,9 @@ for i, d in ipairs({{"Remove Camera Shake", "No camera shake"}, {"Remove VFX", "
         Perf.Apply()
     end)
 end
-local capRow = Box(T, 0, 128, 280, 28)
-Text(capRow, 10, 0, 180, 28, 10, C.Text).Text = "FPS cap"
-local CapBox = Input(capRow, 190, 4, 82, 20, "no limit")
+local capRow = Box(T, 0, 150, 280, 26)
+Text(capRow, 10, 0, 180, 26, 10, C.Text).Text = "FPS cap"
+local CapBox = Input(capRow, 190, 3, 82, 20, "no limit")
 CapBox.Name = "FpsCap"
 local function ShowCap() CapBox.Text = Config["FPS Cap"] > 0 and tostring(Config["FPS Cap"]) or "" end
 ShowCap()
@@ -493,8 +491,8 @@ Connect(CapBox.FocusLost, function()
     ShowCap()
     Perf.Apply()
 end)
-Text(T, 2, 164, 278, 14, 8, C.Dim).Text = "Hide: "..tostring(Config["Toggle Key"]).." / logo"
-local UnloadBtn = Button(T, 0, 196, 280, 28, "UNLOAD SCRIPT")
+Text(T, 2, 181, 278, 14, 8, C.Dim).Text = "Hide: "..tostring(Config["Toggle Key"]).." / logo"
+local UnloadBtn = Button(T, 0, 199, 280, 27, "UNLOAD SCRIPT")
 UnloadBtn.BackgroundColor3, UnloadBtn.TextColor3 = Color3.fromRGB(55, 28, 32), C.Red
 
 -----------------------------------------------------------------------------------------------------
@@ -612,8 +610,8 @@ task.spawn(function()
             local t = math.floor(os.clock() - State.Start)
             TimeL.Text = string.format("TIME %02d:%02d:%02d", t // 3600, (t % 3600) // 60, t % 60)
             CandyL.Text = "+"..Short(gained).." CANDY"
-            KillL.Text = "KILL "..State.Kills.."  DIE "..State.Deaths
-            RateL.Text = Short(gained / math.max(t, 1) * 3600).." candy/hr"
+            KillL.Text = "DRAGON "..State.Dragons.."  ALL "..Config["Dragon Kills"]
+            RateL.Text = "KILL "..State.Kills.."  DIE "..State.Deaths
         end)
         if not ok then warn("JoodPiece UI: "..tostring(err)) task.wait(5) end
         task.wait(0.5)
@@ -625,7 +623,7 @@ task.spawn(function()
     local started = os.clock()
     while Session.Alive and Gui.Parent do
         if Root.Visible then Creep(os.clock() - started) end
-        task.wait(0.05)
+        task.wait(0.08)
     end
 end)
 
