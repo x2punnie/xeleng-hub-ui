@@ -6,13 +6,13 @@ return function(api)
 
 local Config, State, Log, LogChanged, Session = api.Config, api.State, api.Log, api.LogChanged, api.Session
 local Connect, SaveSettings, Perf, Data, UsableWeapon = api.Connect, api.SaveSettings, api.Perf, api.Data, api.UsableWeapon
-local Short, InventoryCounts, Loop, Goals, GoalNames, Selected = api.Short, api.InventoryCounts, api.Loop, api.Goals, api.GoalNames, api.Selected
+local Short, InventoryCounts, Loop = api.Short, api.InventoryCounts, api.Loop
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local LocalPlayer = Players.LocalPlayer
 local CoreGui = game:GetService("CoreGui")
 
--- Status UI โทนพิกเซล: หน้าสถานะ + ปุ่มล่างเปิดหน้า ตั้งค่า / ฟาร์ม
+-- Status UI โทนพิกเซล: หน้าสถานะ + ปุ่มล่างเปิดหน้าตั้งค่า
 
 local C = {
     Bg = Color3.fromRGB(22, 19, 33),
@@ -317,7 +317,7 @@ local function ShowTab(name)
     for key, page in pairs(Pages) do page.Visible = key == name end
     for key, b in pairs(NavButtons) do b.BackgroundColor3 = key == name and C.Blue or C.Card2 end
 end
-for _, name in ipairs({"Status", "Farm", "Setting"}) do
+for _, name in ipairs({"Status", "Setting"}) do
     Pages[name] = New("Frame", {Position = UDim2.fromOffset(10, 54), Size = UDim2.fromOffset(280, 228), BackgroundTransparency = 1}, Main)
 end
 
@@ -385,77 +385,6 @@ local KillL = Px(Stats, 8, 18, 160, 10, 9, C.Cyan)
 local RateL = Px(Stats, 120, 18, 152, 10, 8, C.Dim, Right)
 
 -----------------------------------------------------------------------------------------------------
--- แท็บฟาร์ม
-
-local F = Pages.Farm
-local ModeBtns = {Loop = Button(F, 0, 0, 138, 26, "LOOP"), Order = Button(F, 142, 0, 138, 26, "ONE BY ONE")}
-ModeBtns.Loop.Name, ModeBtns.Order.Name = "ModeLoop", "ModeOrder"
-
-local Labels = {Dragon = "Dragon Fruit", Alucard = "Alucard", Vampire = "Vampire Race", Reroll = "4 Rerolls", Ticket = "HW Ticket",
-    Gilgamesh = "Gilgamesh", Von = "Von Joestar", Godzilla = "Godzilla", Gyutaro = "Brother Head", Level = "Level"}
-local GoalBtns = {}
-for i, name in ipairs(GoalNames) do
-    local b = Button(F, ((i - 1) % 2) * 142, 32 + math.floor((i - 1) / 2) * 30, 138, 26, "")
-    b.Name = "Goal"..name
-    local label = Text(b, 8, 0, 94, 26, 9, C.Text)
-    label.Text = Labels[name]..(Goals[name].Note and " *" or "")
-    local count = Text(b, 98, 0, 32, 26, 9, C.Dim)
-    count.TextXAlignment = Enum.TextXAlignment.Right
-    GoalBtns[name] = {Button = b, Label = label, Count = count}
-end
-
-Text(F, 2, 184, 196, 24, 9, C.Dim).Text = "Minutes per task (loop)"
-local MinBox = Input(F, 202, 184, 78, 24)
-MinBox.Name = "Minutes"
-Text(F, 2, 212, 278, 14, 8, C.Dim).Text = "* no source found yet"
-
-local function PaintFarm()
-    for key, b in pairs(ModeBtns) do
-        local on = Config["Farm Mode"] == key
-        b.BackgroundColor3 = on and C.Green or C.Card
-        b.TextColor3 = on and C.Bg or C.Dim
-    end
-    local counts = InventoryCounts()
-    for name, g in pairs(GoalBtns) do
-        local on = Selected(name)
-        g.Button.BackgroundColor3 = on and C.Card2 or C.Card
-        g.Label.TextColor3 = on and C.Text or C.Dim
-        local bar = g.Button:FindFirstChild("Mark") or New("Frame", {Name = "Mark", Position = UDim2.fromOffset(0, 5), Size = UDim2.fromOffset(3, 16), BorderSizePixel = 0}, g.Button)
-        bar.BackgroundColor3 = C.Green
-        bar.Visible = on
-        local items, done = Goals[name].Items, 0
-        for _, item in ipairs(items) do
-            if (counts[item] or 0) >= (tonumber(Config["Target"][item]) or 0) then done += 1 end
-        end
-        g.Count.Text = #items > 0 and (done.."/"..#items) or ""
-        g.Count.TextColor3 = (#items > 0 and done == #items) and C.Green or C.Dim
-    end
-    MinBox.Text = tostring(Config["Loop Minutes"])
-end
-
-local function Changed()
-    Loop.Until = 0
-    SaveSettings()
-    PaintFarm()
-end
-for key, b in pairs(ModeBtns) do
-    Connect(b.MouseButton1Click, function() Config["Farm Mode"] = key Changed() end)
-end
-for name, g in pairs(GoalBtns) do
-    Connect(g.Button.MouseButton1Click, function()
-        local at = table.find(Config["Farm"], name)
-        if at then table.remove(Config["Farm"], at) else table.insert(Config["Farm"], name) end
-        Changed()
-    end)
-end
-Connect(MinBox.FocusLost, function()
-    local n = tonumber(MinBox.Text:match("%d+"))
-    if n then Config["Loop Minutes"] = math.clamp(n, 1, 240) end
-    Changed()
-end)
-PaintFarm()
-
------------------------------------------------------------------------------------------------------
 -- แท็บตั้งค่า
 
 local T = Pages.Setting
@@ -496,16 +425,14 @@ local UnloadBtn = Button(T, 0, 199, 280, 27, "UNLOAD SCRIPT")
 UnloadBtn.BackgroundColor3, UnloadBtn.TextColor3 = Color3.fromRGB(55, 28, 32), C.Red
 
 -----------------------------------------------------------------------------------------------------
--- แถบล่าง: ตั้งค่า / ฟาร์ม / หยุด
+-- แถบล่าง: ตั้งค่า / หยุด
 
 local NavY = H_ - 34
-for i, d in ipairs({{"Setting", "SETTINGS"}, {"Farm", "FARM"}}) do
-    local b = Button(Main, 10 + (i - 1) * 90, NavY, 86, 26, d[2], 11)
-    b.Name = "Tab"..d[1]
-    NavButtons[d[1]] = b
-    Connect(b.MouseButton1Click, function() ShowTab(CurrentTab == d[1] and "Status" or d[1]) end)
-end
-local ToggleBtn = Button(Main, 190, NavY, 100, 26, "", 11)
+local SetBtn = Button(Main, 10, NavY, 136, 26, "SETTINGS", 11)
+SetBtn.Name = "TabSetting"
+NavButtons.Setting = SetBtn
+Connect(SetBtn.MouseButton1Click, function() ShowTab(CurrentTab == "Setting" and "Status" or "Setting") end)
+local ToggleBtn = Button(Main, 154, NavY, 136, 26, "", 11)
 ToggleBtn.Name = "Auto"
 ShowTab("Status")
 
@@ -565,11 +492,9 @@ do
 end
 
 task.spawn(function()
-    local tick = 0
     local sinceKey, since = nil, os.clock()
     local lastCandy, gained = Data.CandyCorn.Value, 0
     while Session.Alive do
-        tick += 1
         local ok, err = pcall(function()
             local lvl = Data.Level.Value
             LevelL.Text = "LV "..Short(lvl)
@@ -584,12 +509,7 @@ task.spawn(function()
             local key = tostring(State.Icon)..tostring(State.Island)
             if key ~= sinceKey then sinceKey, since = key, os.clock() end
 
-            if CurrentTab == "Farm" then
-                if tick % 4 == 0 and not MinBox:IsFocused() then PaintFarm() end
-                return
-            elseif CurrentTab ~= "Status" then
-                return
-            end
+            if CurrentTab ~= "Status" then return end
 
             local counts = InventoryCounts()
             local function Ratio(item)
@@ -609,7 +529,7 @@ task.spawn(function()
             SinceL.Text = "for "..math.floor(os.clock() - since).."s"
             local t = math.floor(os.clock() - State.Start)
             TimeL.Text = string.format("TIME %02d:%02d:%02d", t // 3600, (t % 3600) // 60, t % 60)
-            CandyL.Text = "+"..Short(gained).." CANDY"
+            CandyL.Text = "PUMPKIN "..Short(Data.Pumpkin.Value)
             KillL.Text = "DRAGON "..State.Dragons.."  ALL "..Config["Dragon Kills"]
             RateL.Text = "KILL "..State.Kills.."  DIE "..State.Deaths
         end)
